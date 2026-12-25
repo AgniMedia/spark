@@ -32,7 +32,11 @@ Both are in `config.js`. Open it on GitHub, press the pencil, edit the line and 
 3. **Share a result** to yourself. The last line should be your web address. If it's missing, fill in `url`.
 4. **The link picture:** send the address to yourself in WhatsApp and in iMessage. Both keep the first version they see, so do this before you share it widely.
 
-## Count players (off for now)
+## Count players with Umami (on)
+
+The Umami website ID is `umami` in `config.js`. Umami counts visits on your own address only, plus six moments as events: town started, try used, town cleared, went for 3 stars, solution viewed and share tapped. It uses no cookies, and nothing about the person is sent. To turn it off, empty the quotes.
+
+## Count players with Vercel (off)
 
 1. In your Vercel project, open **Analytics** and press **Enable**.
 2. Vercel shows a line with `src="/.../script.js"`. Copy that path into `counts` in `config.js`, between the quotes.

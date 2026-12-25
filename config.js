@@ -8,7 +8,8 @@ export default {
   city: 'Overdue',
   url: 'https://playsparktacus.com',                              // the web address, such as 'https://example.com'. Left empty, Vercel's own address is used.
   start: '2026-12-26',                    // launch day: when the first town is played. Anyone who opens the game earlier gets that town too.
-  counts: '',                             // empty: nothing is counted. To count players, see README.md
+  counts: '',                             // Vercel Analytics: empty means off. See README.md
+  umami: 'c01f950b-7c2f-4682-9aa7-4ea72e50f870', // Umami website ID: counts visits and the game's moments. Empty means off.
   save: 'overdue-4',                      // where progress is kept on the player's device
   lines: { whiff: 'What is that smell?', playerFails: 'Thank you for your cooperation.' }, // what every toad says
   go: 'Light a spark'
