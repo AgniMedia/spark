@@ -494,7 +494,7 @@
   const route = () => { const clip = location.hash === '#clip'; if (clip && mode !== 'clip') { mode = 'clip'; scene = 'play'; clear(); measure(); say(''); } else if (!clip && mode === 'clip') { mode = 'day'; dawn = 0; measure(); begin(); } };
 
   A.on = !save.mute; $('shut').onclick = () => { $('sheet').hidden = true; }; $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
-  window.addEventListener('hashchange', route); window.addEventListener('resize', measure);
+  window.addEventListener('hashchange', () => { if (B) route(); }); window.addEventListener('resize', () => { if (B) measure(); }); // nothing to lay out until the town has loaded
   window.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').hidden = true; if (mode === 'clip' && /^[0-3]$/.test(e.key)) clipPlay(+e.key - 1); });
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (!document.hidden) midnight(true); });
   FA.game = { get s() { return { scene, phase, mode, status, line, pct, sp, btns, now, hopper: hopper && { ...hopper }, alight: !!alight(), L, W, H, save, fellAt, finAt, stamp: stampOn && stampOn.s, town: TOWN, date: DATE, waiting, toast, day: TOWN && day(), best: TOWN && shown() }; }, draw, forecast, glowsNow, freeAt: () => [...freeAt], homeAt: () => [...homeAt], restart() { read(); A.on = !save.mute; sp = []; lesson = 0; dawn = 0; return start(); } };

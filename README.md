@@ -45,7 +45,7 @@ That counts visits on the free plan. The game also reports town started, try use
 
 ## Good to know
 
-- **Days 8 to 30** have their own maps but share one stand-in town, Overdue. Day 8 is a week after `start`. To give a day its own town, replace `...LATER` on its line in `towns.js` and leave its map alone.
+- **Days 14, 16, 18 to 23 and 25 to 30** have their own maps but share one stand-in town, Overdue. To give a day its own town, replace `...LATER` on its line in `towns.js` and leave its map alone.
 - After day 30 the list starts again with day 1.
 - Once people are playing, don't reorder or remove towns, and don't change `save`.
 - Vercel's free plan is for personal, non-commercial sites.

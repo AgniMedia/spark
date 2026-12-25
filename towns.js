@@ -8,7 +8,7 @@
 // solution and hint are [row, column], counted from 1. The hint is the first spark of the solution.
 // These boards are made for one spark at a time and a mansion that burns at 16 free homes.
 // Never put the same theme on two days in a row, or twice in one week.
-// Days 8 to 30 are real boards that share one stand-in town for now. To give a day its own town, replace `...LATER` on its line with
+// The days still marked LATER are real boards that share one stand-in town for now. To give a day its own town, replace `...LATER` on its line with
 // id, town, issue, theme, bills and toad. Leave its place in the list, its layout, its solution and its hint alone.
 const LATER = {
   town: 'Overdue', issue: 'Overdue bills', theme: 'later', bills: ['BILL', 'LATE FEE', 'OVERDUE'],
@@ -26,8 +26,8 @@ export default [
     layout: ['12222', '12132', '22021', '12221', '22222'], solution: [[3, 1], [2, 4], [5, 3]], hint: [3, 1]
   },
   {
-    id: 'cancel-lane', town: 'Cancel Lane', issue: 'Gym contracts', theme: 'subscriptions', bills: ['PLAN', 'RENEWAL', 'CANCEL FEE'],
-    toad: { name: 'Madame Croakwell', them: 'her', wear: 'madame', crest: 'weight', says: { smug: 'You agreed to this in 2019.', worried: 'Hey! You signed that!', panicking: 'Please hold. Please!', leaving: 'Fine. Canceled!' } },
+    id: 'denial-springs', town: 'Denial Springs', issue: 'Insurance denials', theme: 'health', bills: ['PREMIUM', 'DEDUCTIBLE', 'DENIED'],
+    toad: { name: 'Denise Croakwell', them: 'her', wear: 'madame', crest: 'form', says: { smug: 'Your claim matters to us. Denied.', worried: 'Hey! That was not covered!', panicking: 'Appeal! I want to appeal!', leaving: 'I am out of network!' } },
     layout: ['22322', '31212', '21221', '22023', '22221'], solution: [[2, 1], [1, 3], [4, 5]], hint: [2, 1]
   },
   {
@@ -36,8 +36,8 @@ export default [
     layout: ['22122', '20221', '12223', '21222', '23222'], solution: [[1, 4], [3, 5], [5, 2]], hint: [1, 4]
   },
   {
-    id: 'reply-all', town: 'Reply All', issue: 'Late-night work emails', theme: 'overwork', bills: ['WORK', 'MORE WORK', 'REPLY ALL'],
-    toad: { name: 'The Chairman', wear: 'chairman', crest: 'mail', says: { smug: 'Record profits. Sadly, no raises.', worried: 'Hey! Who left early?', panicking: 'Protect the bonuses!', leaving: 'I am stepping down!' } },
+    id: 'ghostwick', town: 'Ghostwick', issue: 'Ghost jobs', theme: 'jobs', bills: ['APPLY', 'APPLY AGAIN', 'NO REPLY'],
+    toad: { name: 'Hiram Croakwell', wear: 'chairman', crest: 'mail', says: { smug: 'Great interview. We chose nobody.', worried: 'Hey! Who read the job post?', panicking: 'Wait! We are hiring! Really!', leaving: 'We will be in touch!' } },
     layout: ['12222', '20122', '21232', '32222', '21122'], solution: [[5, 4], [4, 1], [2, 5]], hint: [5, 4]
   },
   {
@@ -50,23 +50,59 @@ export default [
     toad: { name: 'Reginald Croakwell', wear: 'reginald', crest: 'form', says: { smug: 'Wrong form. Next!', worried: 'Do you have a permit for that?', panicking: 'Not the filing cabinets!', leaving: 'I am on my lunch break!' } },
     layout: ['12121', '22023', '23212', '12122', '22222'], solution: [[1, 2], [3, 2], [5, 5]], hint: [1, 2]
   },
-  { ...LATER, id: 'day-8', layout: ['12222', '22311', '12021', '22222', '21232'], solution: [[2, 3], [1, 2], [5, 4]], hint: [2, 3] },
-  { ...LATER, id: 'day-9', layout: ['23222', '12301', '11132', '22222', '22222'], solution: [[3, 4], [5, 1], [1, 2]], hint: [3, 4] },
-  { ...LATER, id: 'day-10', layout: ['22222', '21221', '12232', '20213', '12222'], solution: [[1, 2], [1, 4], [4, 5]], hint: [1, 2] },
-  { ...LATER, id: 'day-11', layout: ['23222', '12022', '23222', '21222', '21221'], solution: [[3, 2], [3, 4], [1, 2]], hint: [3, 2] },
-  { ...LATER, id: 'day-12', layout: ['21332', '22222', '32122', '12201', '22122'], solution: [[1, 1], [3, 1], [1, 4]], hint: [1, 1] },
-  { ...LATER, id: 'day-13', layout: ['22211', '22222', '20322', '23312', '22121'], solution: [[2, 4], [3, 3], [4, 1]], hint: [2, 4] },
+  {
+    id: 'loan-oak', town: 'Loan Oak', issue: 'Student loans', theme: 'student-loans', bills: ['LOAN', 'INTEREST', 'MORE INTEREST'],
+    toad: { name: 'Owen Croakwell', wear: 'chip', crest: 'percent', says: { smug: 'Thirty years will fly by.', worried: 'Hey! You still owe interest!', panicking: 'Not the interest!', leaving: 'I am deferring myself!' } },
+    layout: ['12222', '22311', '12021', '22222', '21232'], solution: [[2, 3], [1, 2], [5, 4]], hint: [2, 3]
+  },
+  {
+    id: 'premium-point', town: 'Premium Point', issue: 'Home insurance hikes', theme: 'home-insurance', bills: ['PREMIUM', 'PRICE HIKE', 'DROPPED'],
+    toad: { name: 'Claus Croakwell', wear: 'lord', crest: 'key', says: { smug: 'You are covered. Except for that.', worried: 'Hey! Read the fine print!', panicking: 'Am I covered for this?', leaving: 'Consider your policy dropped!' } },
+    layout: ['23222', '12301', '11132', '22222', '22222'], solution: [[3, 4], [5, 1], [1, 2]], hint: [3, 4]
+  },
+  {
+    id: 'st-invoice', town: 'St. Invoice', issue: 'Hospital bills', theme: 'health', bills: ['VISIT', 'ASPIRIN', 'MYSTERY FEE'],
+    toad: { name: 'Sir Charge Croakwell', wear: 'reginald', crest: 'form', says: { smug: 'The aspirin was $80.', worried: 'Hey! That bill was itemized!', panicking: 'Somebody call a billing code!', leaving: 'I am discharging myself!' } },
+    layout: ['22222', '21221', '12232', '20213', '12222'], solution: [[1, 2], [1, 4], [4, 5]], hint: [1, 2]
+  },
+  {
+    id: 'waitlist-woods', town: 'Waitlist Woods', issue: 'Childcare costs', theme: 'childcare', bills: ['DAYCARE', 'WAITLIST FEE', 'LATE PICKUP'],
+    toad: { name: 'Nanny Croakwell', them: 'her', wear: 'penny', crest: 'bag', says: { smug: 'Pickup is at 5. Late fee at 5:01.', worried: 'Hey! No running with sparks!', panicking: 'I need a grown-up!', leaving: 'Nap time is over!' } },
+    layout: ['23222', '12022', '23222', '21222', '21221'], solution: [[3, 2], [3, 4], [1, 2]], hint: [3, 2]
+  },
+  {
+    id: 'phish-harbor', town: 'Phish Harbor', issue: 'Scam texts', theme: 'scams', bills: ['FAKE TOLL', 'FAKE PARCEL', 'GIFT CARDS'],
+    toad: { name: 'Rob Croakwell', wear: 'chip', crest: 'mail', says: { smug: 'Your package is waiting. Pay here.', worried: 'Hey! Do not hang up!', panicking: 'Quick! Send me gift cards!', leaving: 'New number, who is this?' } },
+    layout: ['21332', '22222', '32122', '12201', '22122'], solution: [[1, 1], [3, 1], [1, 4]], hint: [1, 1]
+  },
+  {
+    id: 'resume-gap', town: 'Resume Gap', issue: 'Unemployment', theme: 'jobs', bills: ['JOB HUNT', 'ROUND SIX', 'OVERQUALIFIED'],
+    toad: { name: 'Hunter Croakwell', wear: 'chairman', crest: 'form', says: { smug: 'Entry level. Ten years needed.', worried: 'Hey! Let us circle back!', panicking: 'I have a gap in my mansion!', leaving: 'I am exploring opportunities!' } },
+    layout: ['22211', '22222', '20322', '23312', '22121'], solution: [[2, 4], [3, 3], [4, 1]], hint: [2, 4]
+  },
   { ...LATER, id: 'day-14', layout: ['22321', '22223', '12201', '23121', '22212'], solution: [[2, 5], [4, 2], [1, 3]], hint: [2, 5] },
-  { ...LATER, id: 'day-15', layout: ['22321', '20221', '22312', '23222', '21221'], solution: [[3, 3], [4, 5], [1, 1]], hint: [3, 3] },
+  {
+    id: 'upper-tuition', town: 'Upper Tuition', issue: 'College costs', theme: 'college', bills: ['TUITION', 'TEXTBOOK', 'CAMPUS FEE'],
+    toad: { name: 'Dean Croakwell', wear: 'lord', crest: 'percent', says: { smug: 'New edition. Same book. $300.', worried: 'Hey! That is my endowment!', panicking: 'Not the new stadium!', leaving: 'I am taking a sabbatical!' } },
+    layout: ['22321', '20221', '22312', '23222', '21221'], solution: [[3, 3], [4, 5], [1, 1]], hint: [3, 3]
+  },
   { ...LATER, id: 'day-16', layout: ['22212', '11222', '12322', '23022', '22112'], solution: [[4, 1], [1, 3], [3, 5]], hint: [4, 1] },
-  { ...LATER, id: 'day-17', layout: ['21222', '32312', '22021', '32222', '12112'], solution: [[4, 3], [2, 3], [2, 1]], hint: [4, 3] },
+  {
+    id: 'copay-corner', town: 'Copay Corner', issue: 'Drug prices', theme: 'health', bills: ['PILLS', 'COPAY', 'NEW PRICE'],
+    toad: { name: 'Phil Croakwell', wear: 'penny', crest: 'bag', says: { smug: 'Same pill. New price.', worried: 'Hey! That is my markup!', panicking: 'I feel some side effects!', leaving: 'Refill me somewhere else!' } },
+    layout: ['21222', '32312', '22021', '32222', '12112'], solution: [[4, 3], [2, 3], [2, 1]], hint: [4, 3]
+  },
   { ...LATER, id: 'day-18', layout: ['22231', '22231', '12312', '22202', '22111'], solution: [[5, 2], [3, 3], [1, 1]], hint: [5, 2] },
   { ...LATER, id: 'day-19', layout: ['23222', '22021', '22122', '12222', '22132'], solution: [[3, 2], [5, 4], [1, 2]], hint: [3, 2] },
   { ...LATER, id: 'day-20', layout: ['22222', '21221', '32232', '10221', '22212'], solution: [[2, 3], [3, 4], [1, 1]], hint: [2, 3] },
   { ...LATER, id: 'day-21', layout: ['23222', '32212', '12102', '12232', '22221'], solution: [[2, 1], [1, 2], [4, 5]], hint: [2, 1] },
   { ...LATER, id: 'day-22', layout: ['22222', '22102', '22231', '12232', '21222'], solution: [[4, 2], [4, 4], [1, 3]], hint: [4, 2] },
   { ...LATER, id: 'day-23', layout: ['21212', '32221', '12322', '22031', '22222'], solution: [[1, 3], [2, 1], [5, 1]], hint: [1, 3] },
-  { ...LATER, id: 'day-24', layout: ['21221', '22312', '20232', '21213', '12222'], solution: [[4, 1], [4, 5], [2, 3]], hint: [4, 1] },
+  {
+    id: 'next-available', town: 'Next Available', issue: 'Doctor wait times', theme: 'health', bills: ['REFERRAL', 'WAITLIST', 'RESCHEDULED'],
+    toad: { name: 'Wade Croakwell', wear: 'reginald', crest: 'form', says: { smug: 'Next opening? How is 2028?', worried: 'Hey! Do you have a referral?', panicking: 'I need to be seen today!', leaving: 'The doctor is out!' } },
+    layout: ['21221', '22312', '20232', '21213', '12222'], solution: [[4, 1], [4, 5], [2, 3]], hint: [4, 1]
+  },
   { ...LATER, id: 'day-25', layout: ['21222', '20321', '12122', '12122', '23232'], solution: [[3, 4], [5, 2], [5, 5]], hint: [3, 4] },
   { ...LATER, id: 'day-26', layout: ['22311', '12222', '23021', '22221', '13222'], solution: [[1, 3], [5, 5], [3, 1]], hint: [1, 3] },
   { ...LATER, id: 'day-27', layout: ['22122', '22222', '21222', '10222', '12331'], solution: [[1, 2], [2, 4], [5, 4]], hint: [1, 2] },
