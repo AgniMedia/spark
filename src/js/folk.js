@@ -126,30 +126,29 @@
   };
   const KINDS = Object.keys(CAST);
   // The hero of the opening and the title screen. Not one of the neighbors, so it is added after KINDS is made.
-  CAST.eagle = {
-    name: 'Eagle', skin: '#6b4a33', sleeve: '#6b4a33', torso: '#6b4a33', leg: '#5a3d2a', shoe: '#eeb02f', w: 17, hip: 11.5, arm: 8, wing: 1,
-    back(c, h, n, pose) { // folded wings behind the shoulders, wide when standing proud
-      const p = pose === 'proud' ? 1 : 0, x = 21 + p * 7, y = h + 1 + p * 7;
-      for (const s of [-1, 1]) {
-        shape(c, `M${s * 6} ${-h + 2}C${s * 13} ${-y - 3} ${s * x} ${-y - 2} ${s * (x + 1)} ${-h * .72}L${s * (x + 1.6)} ${-h * .3}L${s * (x - 3)} ${-h * .4}L${s * (x - 4)} ${-h * .13}L${s * (x - 8)} ${-h * .3}L${s * (x - 11)} ${-h * .08}L${s * 6} ${-h * .3}Z`, '#4a3222', 1.6);
-        line(c, `M${s * (x - 3)} ${-h * .8}V${-h * .52}M${s * (x - 8)} ${-h * .84}V${-h * .46}`, '#2f1f15', 1.2);
-      }
-      shape(c, 'M-7 -17L-8.4 -5L-3.4 -7.4L0 -4L3.4 -7.4L8.4 -5L7 -17Z', '#f6f0e0', 1.4); // tail
+  CAST.lion = {
+    name: 'Lion', skin: '#dba551', sleeve: '#efe4cc', torso: '#efe4cc', leg: '#4a4f5a', shoe: '#6b4024', w: 17.5, hip: 13, arm: 7.6,
+    back(c, h) { // the tail, curling up behind
+      line(c, 'M9 -15C24 -10 33 -14 30 -27', INK, 5); line(c, 'M9 -15C24 -10 33 -14 30 -27', '#dba551', 2.6);
+      shape(c, 'M30 -25C25.4 -28 26 -35 31.4 -38.4C35 -34 35 -28 30 -25Z', '#8a441d', 1.4);
     },
-    cloth(c, a, b) { // a denim work vest, open over the chest feathers, and a neckerchief
-      for (const s of [-1, 1]) shape(c, `M${s * 15.4} ${a + .8}L${s * 5} ${a - .6}L${s * 4.6} ${b + 2.6}L${s * 11.6} ${b + 1}C${s * 12} ${b - 6} ${s * 17.6} ${a + 6} ${s * 15.4} ${a + .8}Z`, '#3d6496', 1.2);
-      line(c, `M-2.4 ${a + 9}l2.4 2l2.4 -2M-2.4 ${a + 14}l2.4 2l2.4 -2`, '#4a3222', 1.2); line(c, `M8 ${a + 8}h4.6M-8 ${a + 8}h-4.6`, '#274468', 1.3);
-      shape(c, `M-9.4 ${a - 1.4}Q0 ${a + 3} 9.4 ${a - 1.4}L6 ${a + 3.4}L0 ${a + 8.6}L-6 ${a + 3.4}Z`, '#d9542f', 1.2);
+    cloth(c, a, b) { // a denim work vest over a shirt, and a neckerchief
+      line(c, `M0 ${a + 8}V${b + 2}`, '#c9b995', 1.2); for (const q of [.55, .85]) oval(c, 2, a + (b - a) * q, .9, .9, '#a58f62', 0);
+      for (const s of [-1, 1]) shape(c, `M${s * 15.8} ${a + .8}L${s * 5} ${a - .6}L${s * 5} ${b + 3}L${s * 13} ${b + 1.2}C${s * 13.4} ${b - 6} ${s * 18.2} ${a + 6} ${s * 15.8} ${a + .8}Z`, '#3d6496', 1.2);
+      line(c, `M8.4 ${a + 10}h4.8M-8.4 ${a + 10}h-4.8`, '#274468', 1.3);
+      shape(c, `M-10 ${a - 1.4}Q0 ${a + 3} 10 ${a - 1.4}L6.4 ${a + 5}L0 ${a + 11}L-6.4 ${a + 5}Z`, '#d9542f', 1.2);
     },
     head(c, m, t) {
-      shape(c, 'M-11.6 8.6L-12.6 2.6C-13 -8 -7.6 -13.6 0 -13.6S13 -8 12.6 2.6L11.6 8.6L8.4 6.8L6.4 10.6L3.2 8.4L0 11.4L-3.2 8.4L-6.4 10.6L-8.4 6.8Z', '#fbf7ec', 1.5);
-      line(c, 'M-3 -13.4l-1.6 -2.8M.6 -13.6l.4 -3.4M4 -13l2.2 -2.4', INK, 1.5);
-      eye(c, -5.6, -2.4, 3.2, m, '#e2d8c0', -1, t); eye(c, 5.6, -2.4, 3.2, m, '#e2d8c0', 1, t);
+      const pts = []; for (let k = 0; k < 26; k++) { const g = k / 26 * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 14.2 : 18.4; pts.push(`${(Math.cos(g) * r * 1.02).toFixed(2)} ${(Math.sin(g) * r * .98 - 1).toFixed(2)}`); }
+      shape(c, `M${pts.join('L')}Z`, '#8a441d', 1.6); oval(c, 0, -.6, 13, 12.8, '#b3622a', 0); // the mane
+      for (const s of [-1, 1]) { oval(c, s * 9, -10, 3.7, 3.7, '#dba551', 1.4); oval(c, s * 9, -9.6, 1.7, 1.7, '#8a5a3a', 0); }
+      shape(c, 'M-10 -3C-10 -11.6 10 -11.6 10 -3C10 3 7 10.4 0 10.4S-10 3 -10 -3Z', '#dba551', 1.4);
+      eye(c, -4.8, -2.6, 3, m, '#b9853c', -1, t); eye(c, 4.8, -2.6, 3, m, '#b9853c', 1, t);
       const up = m === 'worried' || m === 'dizzy'; // the brow: level and stern, until the bills land
-      for (const s of [-1, 1]) line(c, up ? `M${s * 10.4} -4.8L${s * 2.8} -8.4` : m === 'cheer' ? `M${s * 10.6} -9L${s * 2.6} -6.4` : `M${s * 10.6} -7.6L${s * 2.4} -4.2`, INK, 2.3);
-      if (m === 'cheer') { shape(c, 'M-3 4.6L0 9.8L3 4.6Z', '#6d1f22', 1.1); shape(c, 'M-5 -.6Q0 -4 5 -.6C5.4 3.4 2.4 3.6 1.6 6.6Q-.4 6.4 -1 4.6Q-5 4 -5 -.6Z', '#f2b32f', 1.3); }
-      else shape(c, 'M-5 -.6Q0 -4 5 -.6C5.6 4 2.6 5 1.4 9.4Q-1 8.6 -1.4 5.4Q-5.2 4.2 -5 -.6Z', '#f2b32f', 1.3);
-      line(c, 'M-2.6 .8v.1M2.6 .8v.1', '#7a4c10', 1.2);
+      for (const s of [-1, 1]) line(c, up ? `M${s * 9} -5.4L${s * 2.4} -8.6` : m === 'cheer' ? `M${s * 9} -8.8L${s * 2.4} -6.8` : `M${s * 9} -7.6L${s * 2} -4.8`, '#5e2c12', 2.3);
+      shape(c, 'M-6 4.6C-6 1.4 -1.6 1.6 0 3.2C1.6 1.6 6 1.4 6 4.6C6 7.4 2 8 0 6.4C-2 8 -6 7.4 -6 4.6Z', '#f4e6c4', 1); // muzzle
+      if (m === 'cheer') shape(c, 'M-3.6 6.8Q0 8 3.6 6.8Q2.8 11.4 0 11.4T-3.6 6.8Z', '#6d1f22', 1.1); else line(c, up ? 'M-3 9.2Q0 7.4 3 9.2' : 'M-3 8.6H3', INK, 1.3);
+      shape(c, 'M-2.8 .8Q0 -.2 2.8 .8Q2 3.6 0 4Q-2 3.6 -2.8 .8Z', '#4a2418', .8); line(c, 'M-4 4.6v.1M4 4.6v.1', '#9a7a4a', 1.1);
     }
   };
   // One name for each home on the street, row by row. The mansion's own spot goes unused that day.

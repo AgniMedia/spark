@@ -7,7 +7,7 @@
     K.font(c, px); const a = c.measureText(FA.SITE.name[0]).width, b = c.measureText(FA.SITE.name[1]).width, l = x - (a + b) / 2;
     for (const [s, q, col] of [[FA.SITE.name[0], l, '#ff8a35'], [FA.SITE.name[1], l + a, '#f8f1df']]) { text(c, s, q, y + px * .06, px, INK, { align: 'left' }); text(c, s, q, y, px, col, { align: 'left' }); }
   }
-  // An eagle, standing proud on the step until the bills land. Each one sinks it a little further.
+  // A lion, standing proud on the step until the bills land. Each one sinks it a little further.
   function step(c, W, H, t, o) {
     const u = Math.min(W * 1.02, H * .62) / 100, gx = W / 2, gy = H * .76;
     T.sky(c, 0, 0, W, H, 0); oval(c, W * .8, H * .13, Math.min(W, H) * .05, Math.min(W, H) * .05, '#f8f1df', 0); T.skyline(c, 0, gy - 80 * u, W, 15 * u, '#143229', '#3f5f45', 21);
@@ -16,7 +16,7 @@
     box(c, 0, gy + 12 * u, W, H, '#17382f');
     const n = DROPS.filter(d => t >= d + 230).length; c.save(); c.translate(gx, gy + 3 * u); c.scale(u, u);
     const hit = n ? clamp((t - DROPS[n - 1] - 230) / 220) : 1, sq = o.still ? 0 : Math.sin(hit * Math.PI) * .1; c.scale(1 + sq, 1 - sq);
-    if (!n) FA.folk.resident(c, 'eagle', 0, { pose: 'proud', mood: t > DROPS[0] - 120 ? 'worried' : 'fed', spark: false, t }); else FA.folk.resident(c, 'eagle', n, { t, still: o.still });
+    if (!n) FA.folk.resident(c, 'lion', 0, { pose: 'proud', mood: t > DROPS[0] - 120 ? 'worried' : 'fed', spark: false, t }); else FA.folk.resident(c, 'lion', n, { t, still: o.still });
     const base = [0, -56, -39, -22][n];
     BILLS.forEach((b, k) => { if (k < n) T.slab(c, 0, base - k * 17, k, b); else if (t > DROPS[k] && !o.still) T.slab(c, 0, -k * 17 - 58 - (1 - ((t - DROPS[k]) / 230) ** 2) * 130, k, b); });
     c.restore();
@@ -37,7 +37,7 @@
     c.globalAlpha = lit * .5; T.skyline(c, 0, gy - 26 * u, W, H * .1, '#3a2413', '#ffb14a', 5); c.globalAlpha = 1;
     const wide = W > H * .8, crew = [], n = wide ? 9 : 5; for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { const q = k - (n - 1) / 2; if (!q) continue; crew.push({ x: gx + (q + (r ? .5 : 0) * Math.sign(q)) * (wide ? W / (n + 1) : 42 * u), y: gy - (r ? 18 : 5) * u + Math.abs(q) * 2.4 * u, k: KINDS[1 + (k * 3 + r * 2 + 1) % 5], z: (r ? .74 : .9) * u, d: Math.abs(q) + r, r }); }
     crew.sort((a, b) => b.r - a.r).forEach((p, k) => { const a = ease((s - 500 - p.d * 260) / 420), own = s - 1300 - p.d * 230 - k * 40; if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(p.x, p.y); if (own > 0) glow(c, 14 * p.z, -48 * p.z, 34 * p.z, .6, 'hot'); c.scale(p.z, p.z); FA.folk.resident(c, p.k, 0, own > 0 ? { pose: 'match', t: t + k * 170, still: o.still, mood: own > 350 ? 'cheer' : 'worried' } : { pose: 'calm', mood: 'tired', spark: false }); c.restore(); });
-    c.save(); c.translate(gx, gy + 6 * u); c.globalAlpha = s > 0 ? 1 : .22 + .5 * ease(clamp((s + 800) / 700)); c.scale(u * 1.12, u * 1.12); FA.folk.resident(c, 'eagle', 0, { pose: 'match', mood: s > 700 ? 'cheer' : 'fed', t, still: o.still, spark: s > 0 }); c.restore();
+    c.save(); c.translate(gx, gy + 6 * u); c.globalAlpha = s > 0 ? 1 : .22 + .5 * ease(clamp((s + 800) / 700)); c.scale(u * 1.12, u * 1.12); FA.folk.resident(c, 'lion', 0, { pose: 'match', mood: s > 700 ? 'cheer' : 'fed', t, still: o.still, spark: s > 0 }); c.restore();
     if (s > 900 && !o.quiet) youAre(c, W, H, ease((s - 900) / 400));
     const g = c.createLinearGradient(0, H * .66, 0, H); g.addColorStop(0, 'rgba(7,20,15,0)'); g.addColorStop(.45, 'rgba(7,20,15,.92)'); g.addColorStop(1, '#07140f'); c.fillStyle = g; c.fillRect(0, H * .66, W, H * .34);
   }
