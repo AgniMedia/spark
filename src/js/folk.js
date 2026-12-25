@@ -125,6 +125,33 @@
     }
   };
   const KINDS = Object.keys(CAST);
+  // The hero of the opening and the title screen. Not one of the neighbors, so it is added after KINDS is made.
+  CAST.eagle = {
+    name: 'Eagle', skin: '#6b4a33', sleeve: '#6b4a33', torso: '#6b4a33', leg: '#5a3d2a', shoe: '#eeb02f', w: 17, hip: 11.5, arm: 8, wing: 1,
+    back(c, h, n, pose) { // folded wings behind the shoulders, wide when standing proud
+      const p = pose === 'proud' ? 1 : 0, x = 21 + p * 7, y = h + 1 + p * 7;
+      for (const s of [-1, 1]) {
+        shape(c, `M${s * 6} ${-h + 2}C${s * 13} ${-y - 3} ${s * x} ${-y - 2} ${s * (x + 1)} ${-h * .72}L${s * (x + 1.6)} ${-h * .3}L${s * (x - 3)} ${-h * .4}L${s * (x - 4)} ${-h * .13}L${s * (x - 8)} ${-h * .3}L${s * (x - 11)} ${-h * .08}L${s * 6} ${-h * .3}Z`, '#4a3222', 1.6);
+        line(c, `M${s * (x - 3)} ${-h * .8}V${-h * .52}M${s * (x - 8)} ${-h * .84}V${-h * .46}`, '#2f1f15', 1.2);
+      }
+      shape(c, 'M-7 -17L-8.4 -5L-3.4 -7.4L0 -4L3.4 -7.4L8.4 -5L7 -17Z', '#f6f0e0', 1.4); // tail
+    },
+    cloth(c, a, b) { // a denim work vest, open over the chest feathers, and a neckerchief
+      for (const s of [-1, 1]) shape(c, `M${s * 15.4} ${a + .8}L${s * 5} ${a - .6}L${s * 4.6} ${b + 2.6}L${s * 11.6} ${b + 1}C${s * 12} ${b - 6} ${s * 17.6} ${a + 6} ${s * 15.4} ${a + .8}Z`, '#3d6496', 1.2);
+      line(c, `M-2.4 ${a + 9}l2.4 2l2.4 -2M-2.4 ${a + 14}l2.4 2l2.4 -2`, '#4a3222', 1.2); line(c, `M8 ${a + 8}h4.6M-8 ${a + 8}h-4.6`, '#274468', 1.3);
+      shape(c, `M-9.4 ${a - 1.4}Q0 ${a + 3} 9.4 ${a - 1.4}L6 ${a + 3.4}L0 ${a + 8.6}L-6 ${a + 3.4}Z`, '#d9542f', 1.2);
+    },
+    head(c, m, t) {
+      shape(c, 'M-11.6 8.6L-12.6 2.6C-13 -8 -7.6 -13.6 0 -13.6S13 -8 12.6 2.6L11.6 8.6L8.4 6.8L6.4 10.6L3.2 8.4L0 11.4L-3.2 8.4L-6.4 10.6L-8.4 6.8Z', '#fbf7ec', 1.5);
+      line(c, 'M-3 -13.4l-1.6 -2.8M.6 -13.6l.4 -3.4M4 -13l2.2 -2.4', INK, 1.5);
+      eye(c, -5.6, -2.4, 3.2, m, '#e2d8c0', -1, t); eye(c, 5.6, -2.4, 3.2, m, '#e2d8c0', 1, t);
+      const up = m === 'worried' || m === 'dizzy'; // the brow: level and stern, until the bills land
+      for (const s of [-1, 1]) line(c, up ? `M${s * 10.4} -4.8L${s * 2.8} -8.4` : m === 'cheer' ? `M${s * 10.6} -9L${s * 2.6} -6.4` : `M${s * 10.6} -7.6L${s * 2.4} -4.2`, INK, 2.3);
+      if (m === 'cheer') { shape(c, 'M-3 4.6L0 9.8L3 4.6Z', '#6d1f22', 1.1); shape(c, 'M-5 -.6Q0 -4 5 -.6C5.4 3.4 2.4 3.6 1.6 6.6Q-.4 6.4 -1 4.6Q-5 4 -5 -.6Z', '#f2b32f', 1.3); }
+      else shape(c, 'M-5 -.6Q0 -4 5 -.6C5.6 4 2.6 5 1.4 9.4Q-1 8.6 -1.4 5.4Q-5.2 4.2 -5 -.6Z', '#f2b32f', 1.3);
+      line(c, 'M-2.6 .8v.1M2.6 .8v.1', '#7a4c10', 1.2);
+    }
+  };
   // One name for each home on the street, row by row. The mansion's own spot goes unused that day.
   const NAMES = ['Nell', 'Gus', 'Ines', 'Theo', 'Moe', 'Ada', 'Otto', 'Pip', 'Dot', 'Abe', 'Fern', 'Kit', 'Rosa', 'Ned', 'Bea', 'Olga', 'Hank', 'Tess', 'Ivy', 'Walt', 'Zoe', 'Finn', 'Peg', 'Sid', 'Lou'];
   const MOOD = ['cheer', 'fed', 'worried', 'dizzy'];
@@ -165,12 +192,13 @@
       else if (pose === 'run') {
         const a = o.still ? .8 : Math.sin(t / 42), q = Math.abs(Math.cos(t / 42)); c.translate(0, -3 - q * 4); c.rotate(.2);
         feet = [[-4 - a * 13, -3 - Math.max(0, a) * 7], [4 + a * 13, -3 - Math.max(0, -a) * 7]]; knee = [[-1 - a * 5, -11], [3 + a * 6, -12]]; hands = [[-15, -25 + a * 3], [21, -43]]; elbows = [[-15, -33], [16, -30]]; hx = 3;
-      } else if (pose === 'calm') { hands = [[-12, -17], [12, -17]]; elbows = [[-15, -27], [15, -27]]; }
+      } else if (pose === 'proud') { hands = [[-12, -19], [12, -19]]; elbows = [[-26, -26], [26, -26]]; hy = -47; }
+      else if (pose === 'calm') { hands = [[-12, -17], [12, -17]]; elbows = [[-15, -27], [15, -27]]; }
       else if (pose === 'torch') { const r = o.rise === undefined ? 1 : o.rise, m = (a, b) => a + (b - a) * r; hands = [[m(-22, -13), m(-54, -19)], [m(22, 18), -54]]; elbows = [[m(-25, -17), m(-38, -28)], [m(25, 23), -39]]; hy = m(-43, -46); }
       else if (pose === 'match') { hands = [[-11, -30], [13, -40]]; elbows = [[-16, -22], [18, -28]]; }
       else { const a = o.still ? .6 : Math.sin(t / 150 + (o.seed || 0)), q = o.still ? 0 : Math.abs(Math.sin(t / 150 + (o.seed || 0))) * 5; c.translate(0, -q); feet = [[-7.5, -1 + q * .3], [7.5, -1 + q * .3]]; knee = [[-9, -9], [9, -9]]; hands = [[-22 - a * 2, -55 + a * 2], [20, -55 - a * 2]]; elbows = [[-23, -38], [22, -39]]; }
       hy -= n === 0 ? k.up || 0 : 0; if (k.up && n) hy += n === 2 ? 2.5 : 3.5;
-      if (k.back) k.back(c, -sh + (kind === 'tortoise' && n === 2 ? 3 : 0));
+      if (k.back) k.back(c, -sh + (kind === 'tortoise' && n === 2 ? 3 : 0), n, pose);
       if (kind === 'owl') shape(c, `M-6 ${hip}L-8 ${hip + 13}Q0 ${hip + 9} 8 ${hip + 13}L6 ${hip}Z`, '#6b4f38', 1.4);
       feet.forEach((f, i) => leg(c, k, [[(i ? 1 : -1) * 5, hip], knee[i], f]));
       const backArm = pose === 'run';
@@ -183,10 +211,10 @@
       const front = () => { if (!backArm && pose !== 'holdless') arm(c, k, [[-k.w + 2.5, sh + 4], elbows[0], hands[0]]); };
       // With one bill the arms go up in front of the ears; otherwise the head is in front.
       if (n !== 0) front();
-      if (n !== 0 || pose === 'calm') arm(c, k, [[k.w - 2.5, sh + 4], elbows[1], hands[1]]);
+      if (n !== 0 || pose === 'calm' || pose === 'proud') arm(c, k, [[k.w - 2.5, sh + 4], elbows[1], hands[1]]);
       c.save(); c.translate(hx, hy); if (sq !== 1) c.scale(1.1, sq); if (pose === 'run') c.rotate(-.12); k.head(c, m, t); c.restore();
       if (n === 0) front();
-      if (n === 0 && pose !== 'calm') {
+      if (n === 0 && pose !== 'calm' && pose !== 'proud') {
         if (pose === 'torch') { const [x, y] = hands[1]; limb(c, [[x - .6, y + 9], [x, y - 12]], 3, '#8f5f34'); shape(c, `M${x - 3.6} ${y - 17}h7.2l-1.4 9h-4.4z`, '#e9ddbd', 1.2); }
         else if (o.spark !== false) { const [x, y] = hands[1]; spark(c, x, y + 2, pose === 'match' ? 13 : 12, pose === 'run' ? .5 : .12, t + (o.seed || 0) * 100, { hold: true, w: 2, still: o.still, lit: o.lit !== false }); }
         arm(c, k, [[k.w - 2.5, sh + 4], elbows[1], hands[1]]);

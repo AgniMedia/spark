@@ -12,5 +12,6 @@ export default {
   umami: 'c01f950b-7c2f-4682-9aa7-4ea72e50f870', // Umami website ID: counts visits and the game's moments. Empty means off.
   save: 'overdue-4',                      // where progress is kept on the player's device
   lines: { whiff: 'What is that smell?', playerFails: 'Thank you for your cooperation.' }, // what every toad says
+  film: ['RENT', 'MEDICAL', 'STUDENT LOAN'], // the three bills that land in the opening film, first to last
   go: 'Light a spark'
 };

@@ -40,7 +40,7 @@
   async function deal() { // puts today's town on the table
     const d = dayToPlay(), n = FA.SITE.days, k = ((number(d) - number(FA.SITE.start)) % n + n) % n + 1, t = await fetchTown(k); if (dayToPlay() !== d) return deal();
     for (const q in save.days) if (number(q) < number(today()) - 1 && save.days[q].tries) { if (save.days[q].tries.length || save.days[q].was) save.days[q] = { town: save.days[q].town, stars: starsOf(save.days[q]) }; else delete save.days[q]; } // past days keep only their stars
-    TOWN = t; FA.toad = t.toad; FA.bills = t.bills; B = R.board(t); DATE = d; waiting = false; keep();
+    TOWN = t; FA.toad = t.toad; B = R.board(t); DATE = d; waiting = false; keep();
   }
   let turning = false;
   async function turn(play) { if (turning) return; turning = true; try { await deal(); mode = 'day'; dawn = 0; clear(); measure(); if (play) begin(); } catch (e) { go('lost'); } turning = false; }

@@ -3,7 +3,7 @@
 // Town, issue and toad belong together: change them as a set.
 //   toad.name: the brass plate and the shared text. them: 'her' where the shared text shouldn't say him. wear: the costume (croak.js). crest: the sign on his mansion (town.js).
 //   says: smug before the fire, worried as it spreads, panicking just before the mansion falls, leaving as he runs.
-// bills name the three slabs in the opening film, from the bottom of the pile to the top. The board shows numbers only.
+// bills are each town's own three, from the bottom of the pile to the top. Nothing shows them for now: the board has numbers only, and the opening film uses `film` in config.js.
 // layout: rows from top to bottom. 1 to 3 is how many fires next door a home needs, 0 is the mansion.
 // solution and hint are [row, column], counted from 1. The hint is the first spark of the solution.
 // These boards are made for one spark at a time and a mansion that burns at 16 free homes.

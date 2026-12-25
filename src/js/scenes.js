@@ -1,13 +1,13 @@
 // The opening and the title. Each draws the whole screen, W by H.
 (function (FA) {
-  const K = FA.kit, { INK, box, oval, round, text, mix, clamp, ease, out, rnd, glow, flames, line } = K, T = FA.town, KINDS = FA.folk.KINDS;
-  const LENGTH = 8600, DROPS = [700, 1500, 2300], CUT1 = 3500, CUT2 = 5200, STRIKE = 6300;
+  const K = FA.kit, { INK, box, oval, round, text, mix, clamp, ease, out, rnd, glow, flames, line } = K, T = FA.town, KINDS = FA.folk.KINDS, BILLS = FA.SITE.film;
+  const LENGTH = 8600, DROPS = [1050, 1750, 2450], CUT1 = 3500, CUT2 = 5200, STRIKE = 6300;
 
   function title(c, x, y, px) {
     K.font(c, px); const a = c.measureText(FA.SITE.name[0]).width, b = c.measureText(FA.SITE.name[1]).width, l = x - (a + b) / 2;
     for (const [s, q, col] of [[FA.SITE.name[0], l, '#ff8a35'], [FA.SITE.name[1], l + a, '#f8f1df']]) { text(c, s, q, y + px * .06, px, INK, { align: 'left' }); text(c, s, q, y, px, col, { align: 'left' }); }
   }
-  // Nell on her step, sinking a little further with each bill.
+  // An eagle, standing proud on the step until the bills land. Each one sinks it a little further.
   function step(c, W, H, t, o) {
     const u = Math.min(W * 1.02, H * .62) / 100, gx = W / 2, gy = H * .76;
     T.sky(c, 0, 0, W, H, 0); oval(c, W * .8, H * .13, Math.min(W, H) * .05, Math.min(W, H) * .05, '#f8f1df', 0); T.skyline(c, 0, gy - 80 * u, W, 15 * u, '#143229', '#3f5f45', 21);
@@ -16,9 +16,9 @@
     box(c, 0, gy + 12 * u, W, H, '#17382f');
     const n = DROPS.filter(d => t >= d + 230).length; c.save(); c.translate(gx, gy + 3 * u); c.scale(u, u);
     const hit = n ? clamp((t - DROPS[n - 1] - 230) / 220) : 1, sq = o.still ? 0 : Math.sin(hit * Math.PI) * .1; c.scale(1 + sq, 1 - sq);
-    if (!n) FA.folk.resident(c, 'tortoise', 0, { pose: 'calm', mood: t > DROPS[0] - 150 ? 'worried' : 'tired', spark: false, t }); else FA.folk.resident(c, 'tortoise', n, { t, still: o.still });
+    if (!n) FA.folk.resident(c, 'eagle', 0, { pose: 'proud', mood: t > DROPS[0] - 120 ? 'worried' : 'fed', spark: false, t }); else FA.folk.resident(c, 'eagle', n, { t, still: o.still });
     const base = [0, -56, -39, -22][n];
-    FA.bills.forEach((b, k) => { if (k < n) T.slab(c, 0, base - k * 17, k, b); else if (t > DROPS[k] && !o.still) T.slab(c, 0, -k * 17 - 58 - (1 - ((t - DROPS[k]) / 230) ** 2) * 130, k, b); });
+    BILLS.forEach((b, k) => { if (k < n) T.slab(c, 0, base - k * 17, k, b); else if (t > DROPS[k] && !o.still) T.slab(c, 0, -k * 17 - 58 - (1 - ((t - DROPS[k]) / 230) ** 2) * 130, k, b); });
     c.restore();
   }
   function idle(c, W, H, t, o) { // everyone else is flat, and he is yawning about it
@@ -26,7 +26,7 @@
     const bw = Math.min(W - 24, H * .7), bh = Math.min(H * .42, bw * .72), x = (W - bw) / 2, y = H * .09, u = bh / 118;
     T.balcony(c, x, y, bw, bh, { look: 'yawn', t, still: o.still, crowd: [], name: FA.toad.name });
     const n = W > H ? 7 : 3, s = Math.min(W / n, H * .22) / 100, top = y + bh + H * .03, rows = Math.ceil((H - top) / (102 * s));
-    for (let r = 0; r < rows; r++) for (let k = 0; k < n + 2; k++) { c.save(); c.translate(W / 2 + (k - (n + 1) / 2) * 100 * s - 50 * s + (r % 2) * 50 * s, top + r * 102 * s); c.scale(s, s); T.house(c, k + r * 5 + 2, false); c.translate(50, 93); FA.folk.resident(c, KINDS[(k + r * 3 + 1) % 6], 3, { t, still: o.still }); FA.bills.forEach((b, q) => T.slab(c, 0, -22 - q * 17, q, b)); c.restore(); }
+    for (let r = 0; r < rows; r++) for (let k = 0; k < n + 2; k++) { c.save(); c.translate(W / 2 + (k - (n + 1) / 2) * 100 * s - 50 * s + (r % 2) * 50 * s, top + r * 102 * s); c.scale(s, s); T.house(c, k + r * 5 + 2, false); c.translate(50, 93); FA.folk.resident(c, KINDS[(k + r * 3 + 1) % 6], 3, { t, still: o.still }); BILLS.forEach((b, q) => T.slab(c, 0, -22 - q * 17, q, b)); c.restore(); }
     if (!o.still) { const a = (t / 1500) % 1; text(c, 'z', x + bw * .62 + a * 14, y + bh * .4 - a * 26, 30 - a * 6, `rgba(248,241,223,${Math.sin(a * Math.PI)})`); }
   }
   // Dark, one match, then faces. This picture stays on as the title screen.
@@ -37,7 +37,7 @@
     c.globalAlpha = lit * .5; T.skyline(c, 0, gy - 26 * u, W, H * .1, '#3a2413', '#ffb14a', 5); c.globalAlpha = 1;
     const wide = W > H * .8, crew = [], n = wide ? 9 : 5; for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { const q = k - (n - 1) / 2; if (!q) continue; crew.push({ x: gx + (q + (r ? .5 : 0) * Math.sign(q)) * (wide ? W / (n + 1) : 42 * u), y: gy - (r ? 18 : 5) * u + Math.abs(q) * 2.4 * u, k: KINDS[1 + (k * 3 + r * 2 + 1) % 5], z: (r ? .74 : .9) * u, d: Math.abs(q) + r, r }); }
     crew.sort((a, b) => b.r - a.r).forEach((p, k) => { const a = ease((s - 500 - p.d * 260) / 420), own = s - 1300 - p.d * 230 - k * 40; if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(p.x, p.y); if (own > 0) glow(c, 14 * p.z, -48 * p.z, 34 * p.z, .6, 'hot'); c.scale(p.z, p.z); FA.folk.resident(c, p.k, 0, own > 0 ? { pose: 'match', t: t + k * 170, still: o.still, mood: own > 350 ? 'cheer' : 'worried' } : { pose: 'calm', mood: 'tired', spark: false }); c.restore(); });
-    c.save(); c.translate(gx, gy + 6 * u); c.globalAlpha = s > 0 ? 1 : .22 + .5 * ease(clamp((s + 800) / 700)); c.scale(u * 1.12, u * 1.12); FA.folk.resident(c, 'tortoise', 0, { pose: 'match', mood: s > 700 ? 'cheer' : 'fed', t, still: o.still, spark: s > 0 }); c.restore();
+    c.save(); c.translate(gx, gy + 6 * u); c.globalAlpha = s > 0 ? 1 : .22 + .5 * ease(clamp((s + 800) / 700)); c.scale(u * 1.12, u * 1.12); FA.folk.resident(c, 'eagle', 0, { pose: 'match', mood: s > 700 ? 'cheer' : 'fed', t, still: o.still, spark: s > 0 }); c.restore();
     if (s > 900 && !o.quiet) youAre(c, W, H, ease((s - 900) / 400));
     const g = c.createLinearGradient(0, H * .66, 0, H); g.addColorStop(0, 'rgba(7,20,15,0)'); g.addColorStop(.45, 'rgba(7,20,15,.92)'); g.addColorStop(1, '#07140f'); c.fillStyle = g; c.fillRect(0, H * .66, W, H * .34);
   }
