@@ -26,8 +26,8 @@ export default [
     layout: ['12222', '12132', '22021', '12221', '22222'], solution: [[3, 1], [2, 4], [5, 3]], hint: [3, 1]
   },
   {
-    id: 'denial-springs', town: 'Denial Springs', issue: 'Insurance denials', theme: 'health', bills: ['PREMIUM', 'DEDUCTIBLE', 'DENIED'],
-    toad: { name: 'Denise Croakwell', them: 'her', wear: 'madame', crest: 'form', says: { smug: 'Your claim matters to us. Denied.', worried: 'Hey! That was not covered!', panicking: 'Appeal! I want to appeal!', leaving: 'I am out of network!' } },
+    id: 'urgent-fare', town: 'Urgent Fare', issue: 'Medical costs', theme: 'health', bills: ['CHECKUP', 'LAB TEST', 'FACILITY FEE'],
+    toad: { name: 'Ailene Croakwell', them: 'her', wear: 'madame', crest: 'form', says: { smug: 'Does it hurt? Wait for the bill.', worried: 'Hey! That was a billable fire!', panicking: 'Is there a doctor in the mansion?', leaving: 'I need a second opinion!' } },
     layout: ['22322', '31212', '21221', '22023', '22221'], solution: [[2, 1], [1, 3], [4, 5]], hint: [2, 1]
   },
   {
