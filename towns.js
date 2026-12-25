@@ -46,8 +46,8 @@ export default [
     layout: ['22122', '22221', '23101', '32222', '12221'], solution: [[2, 4], [3, 2], [4, 1]], hint: [2, 4]
   },
   {
-    id: 'filing-point', town: 'Filing Point', issue: 'Tax filing fees', theme: 'paperwork', bills: ['FORM', 'COPY', 'FILING FEE'],
-    toad: { name: 'Reginald Croakwell', wear: 'reginald', crest: 'form', says: { smug: 'Wrong form. Next!', worried: 'Do you have a permit for that?', panicking: 'Not the filing cabinets!', leaving: 'I am on my lunch break!' } },
+    id: 'fine-print', town: 'Fine Print', issue: 'Hidden fees', theme: 'hidden-fees', bills: ['SERVICE FEE', 'BOOKING FEE', 'FEE FEE'],
+    toad: { name: 'Addison Croakwell', wear: 'reginald', crest: 'form', says: { smug: 'There is a fee for that fee.', worried: 'Hey! Sparks cost extra!', panicking: 'Not the processing center!', leaving: 'This exit is non-refundable!' } },
     layout: ['12121', '22023', '23212', '12122', '22222'], solution: [[1, 2], [3, 2], [5, 5]], hint: [1, 2]
   },
   {

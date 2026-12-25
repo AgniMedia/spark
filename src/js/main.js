@@ -189,7 +189,7 @@
       }
       speak(says().playerFails, 'smug'); A.croak();
       if (won()) { say(`The mansion stood this time. You keep your ${starred()}.`); if (spent()) return later(1500, () => { phase = 'done'; page(); }), refresh(); }
-      else if (spent()) { say(`${best().pct}% of homes freed. The toad cheated.`); later(450, () => { stampOn = { s: 'THE TOAD CHEATED', at: now }; A.stamp(); shake = still() ? 0 : 7; }); }
+      else if (spent()) { say(`${best().pct}% of homes freed. The system cheated.`); later(450, () => { stampOn = { s: 'THE SYSTEM CHEATED', at: now }; A.stamp(); shake = still() ? 0 : 7; }); }
       else say(stands(r));
       phase = 'done'; return refresh();
     }
@@ -214,7 +214,7 @@
   function missed() { const past = Object.keys(save.days).filter(d => d < DATE).sort().pop(); if (past && !day().tries.length && number(DATE) - number(past) > 1) hint('The revolution missed you.'); }
   function begin() { A.wake(); if (!save.learned) return FA.howto.card(() => { settled(); save.learned = true; keep(); begin(); }); save.opened = true; keep(); mode = 'day'; count('town started'); if (closed() || day().stop) { restore(); return page(); }
     if (canGo() && day().stop === undefined) { restore(); return page(); } // left before choosing
-    if (day().tries.length && !spent()) return retry(); clear(); go('play'); missed(); if (spent()) { phase = 'done'; speak(says().playerFails, 'smug'); say(`${best().pct}% of homes freed. The toad cheated.`); } else resume(); refresh(); }
+    if (day().tries.length && !spent()) return retry(); clear(); go('play'); missed(); if (spent()) { phase = 'done'; speak(says().playerFails, 'smug'); say(`${best().pct}% of homes freed. The system cheated.`); } else resume(); refresh(); }
 
   /* ---------- sharing ---------- */
   const link = () => FA.SITE.url;
@@ -438,7 +438,7 @@
     c.save(); round(c, x, y, w, h, 14, '#0e2720', 1.8, '#3a6657'); c.beginPath(); c.roundRect(x, y, w, h, 14); c.clip();
     const crowdH = Math.min(h * .42, 170 * u), top = y + Math.max(8, (h - crowdH - 186 * u) / 2);
     K.glow(c, mid, y + h - crowdH * .4, w * .75, n ? .9 : .35, 'warm');
-    text(c, n ? all ? 'SYSTEM BURNED' : 'SENT PACKING!' : 'THE TOAD CHEATED', mid, top + 46 * u, 44 * u, n ? '#ffd257' : '#f8f1df', { max: w - 28 });
+    text(c, n ? all ? 'SYSTEM BURNED' : 'SENT PACKING!' : 'THE SYSTEM CHEATED', mid, top + 46 * u, 44 * u, n ? '#ffd257' : '#f8f1df', { max: w - 28 });
     for (let q = 0; q < 3; q++) K.star(c, mid + (q - 1) * 62 * u, top + 88 * u, 25 * u, q < n ? '#ffd257' : '#17382f', 2.4, q < n ? '#5a3208' : '#7fa897');
     text(c, `${b.pct}% of homes freed`, mid, top + 152 * u, 30 * u, '#f8f1df', { max: w - 28 });
     text(c, n ? `on your ${['first', 'second', 'third'][k]} try${canGo() ? ` · ${left3() === 1 ? '1 try' : left3() + ' tries'} left` : ''}` : 'Best of 3 tries', mid, top + 176 * u, 17 * u, '#cfe3d6', { face: 'text', wt: 600 });

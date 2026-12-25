@@ -47,7 +47,7 @@
   }
   // "You are" waits above the name, so the two read as one line.
   const place = (W, H) => { const px = Math.min(W * .205, H * .15, 150); return [px, H * .1 + px * 1.08]; };
-  // The player's own paw: the one on the icon. It reaches in, hands over the spark and pulls back.
+  // The player's own paw. It reaches in, hands over the spark and pulls back.
   function give(c, W, H, t, o) {
     const s = t - STRIKE; if (o.still || s < -950 || s > 700) return;
     const u = Math.min(W * .62, H * .4) / 100, z = u * 1.12, q = s < 0 ? ease(clamp((s + 950) / 800)) : 1 - ease(clamp((s - 60) / 560)), held = s < 0;
