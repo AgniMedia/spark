@@ -1,0 +1,29 @@
+// Puts the finished site together in site/, which is the folder to upload. Vercel runs it after every change.
+import fs from 'fs';
+import path from 'path';
+import CONFIG from './config.js';
+import TOWNS from './towns.js';
+const root = import.meta.dirname, at = (...p) => path.join(root, ...p);
+const SITE = { ...CONFIG }, out = at('site');
+// With no address in config.js, the one Vercel gives the project goes into the shared text and the link preview.
+if (!SITE.url && process.env.VERCEL_PROJECT_PRODUCTION_URL) SITE.url = 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL;
+SITE.url = SITE.url.trim().replace(/\/+$/, ''); if (SITE.url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(SITE.url)) throw new Error('url in config.js must look like https://example.com');
+const FIRST = new Date(SITE.start + 'T00:00:00Z'); if (isNaN(FIRST) || FIRST.toISOString().slice(0, 10) !== SITE.start) throw new Error('start in config.js must be a real date like 2026-12-26');
+const DAY = /^\d+\.js$/;
+for (const d of ['js', 'fonts', 'days']) fs.mkdirSync(path.join(out, d), { recursive: true });
+const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const page = fs.readFileSync(at('src/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in SITE)) throw new Error('No ' + k + ' in config.js'); return esc(SITE[k]); }).replace('content="link-preview.jpg">', SITE.url ? `content="${SITE.url}/link-preview.jpg">` : '$&').replace('<meta property="og:image" ', m => (SITE.url ? `<meta property="og:url" content="${SITE.url}">\n` : '') + m)
+  // Counting, only when it is switched on: visits, and with a paid plan the game's own moments. Never anything about the person.
+  .replace('<script src="js/main.js"></script>', m => !SITE.counts ? m : `<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; FA.count = (name, d) => va('event', { name, data: Object.fromEntries(Object.entries(d).slice(0, 2)) });</script>\n<script defer src="${SITE.counts}"></script>\n${m}`);
+fs.writeFileSync(path.join(out, 'index.html'), page);
+for (const f of ['style.css', 'icon.png', 'link-preview.jpg', 'fonts/fonts.css', ...fs.readdirSync(at('src/js')).map(f => 'js/' + f)]) fs.copyFileSync(at('src', f), path.join(out, f));
+const { lines, go, city, name, description, counts, ...site } = SITE; fs.rmSync(path.join(out, 'link-preview.png'), { force: true });
+fs.writeFileSync(path.join(out, 'js/site.js'), `// Written by build.js from config.js. Change it there.
+window.FA = window.FA || {};
+FA.SITE = ${JSON.stringify({ plain: name, ...site, name: site.logo, logo: undefined, days: TOWNS.length }, null, 2)};
+FA.CITY = ${JSON.stringify({ name: city, villain: { lines } })}; // each day's town and its toad arrive on their own
+FA.SAY = ${JSON.stringify({ go })};
+`);
+for (const f of fs.readdirSync(path.join(out, 'days'))) if (DAY.test(f) && +f.slice(0, -3) > TOWNS.length) fs.unlinkSync(path.join(out, 'days', f));
+TOWNS.forEach(({ theme, ...t }, k) => fs.writeFileSync(path.join(out, 'days', k + 1 + '.js'), `FA.town_of(${k + 1}, ${JSON.stringify({ ...t, next: (n => ({ town: n.town, issue: n.issue, crest: n.toad.crest }))(TOWNS[(k + 1) % TOWNS.length]) })});\n`));
+console.log(`site/ is ready: ${SITE.name}, ${TOWNS.length} towns, first day ${SITE.start}`);
