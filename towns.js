@@ -21,8 +21,8 @@ export default [
     layout: ['21222', '22222', '10231', '22223', '21112'], solution: [[5, 1], [4, 5], [1, 1]], hint: [5, 1]
   },
   {
-    id: 'airbag-flats', town: 'Airbag Flats', issue: 'Shrinking groceries', theme: 'groceries', bills: ['FOOD', 'PRICE UP', 'SMALLER'],
-    toad: { name: 'Penny Croakwell', them: 'her', wear: 'penny', crest: 'bag', says: { smug: 'Same price. Smaller bag.', worried: 'Hey! That is my markup!', panicking: 'Not the loyalty cards!', leaving: 'No refunds!' } },
+    id: 'airbag-flats', town: 'Priceville', issue: 'Grocery bills', theme: 'groceries', bills: ['FOOD', 'PRICE UP', 'PRICE UP AGAIN'],
+    toad: { name: 'Penny Croakwell', them: 'her', wear: 'penny', crest: 'bag', says: { smug: 'Eggs? We offer financing.', worried: 'Hey! That is my markup!', panicking: 'Not the loyalty cards!', leaving: 'No refunds!' } },
     layout: ['12222', '12132', '22021', '12221', '22222'], solution: [[3, 1], [2, 4], [5, 3]], hint: [3, 1]
   },
   {
@@ -31,7 +31,7 @@ export default [
     layout: ['22322', '31212', '21221', '22023', '22221'], solution: [[2, 1], [1, 3], [4, 5]], hint: [2, 1]
   },
   {
-    id: 'rollover', town: 'Rollover', issue: 'Overdraft fees', theme: 'debt', bills: ['BALANCE', 'BANK FEE', 'OVERDRAFT'],
+    id: 'rollover', town: 'Overdraft Creek', issue: 'Bank fees', theme: 'debt', bills: ['BALANCE', 'BANK FEE', 'OVERDRAFT'],
     toad: { name: 'Chip Croakwell', wear: 'chip', crest: 'percent', says: { smug: 'Borrow a little. Owe a lot.', worried: 'Hey! That is my interest!', panicking: 'Let us restructure!', leaving: 'I am pivoting!' } },
     layout: ['22122', '20221', '12223', '21222', '23222'], solution: [[1, 4], [3, 5], [5, 2]], hint: [1, 4]
   },
