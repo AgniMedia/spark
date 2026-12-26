@@ -413,7 +413,8 @@
       if (mode !== 'clip') round(c, L.x - 14, -20, L.cw + 28, H + 40, 0, g, 3, mix('#0e2720', '#5c3626', dawn)); }
   }
   function header() {
-    if (mode === 'clip') return; const y = L.head + 31, x = L.x + 10, px = W < 360 ? 26 - (360 - Math.max(W, 320)) * .15 : 26, ny = y - (26 - px) * .4; K.font(c, px); const f = FA.SITE.name[0], a = c.measureText(f).width; text(c, f, x, ny, px, '#ff8a35', { align: 'left' }); text(c, FA.SITE.name[1], x + a, ny, px, '#f8f1df', { align: 'left' }); K.font(c, px); const b = c.measureText(FA.SITE.name[1]).width;
+    if (mode === 'clip') return; const y = L.head + 31, x = L.x + 10, [f, g] = FA.SITE.name; // the name, on two lines
+    K.font(c, 19); const a = 0, b = Math.max(c.measureText(f).width, c.measureText(g).width); text(c, f, x, y - 12, 19, '#ff8a35', { align: 'left' }); text(c, g, x, y + 7, 19, '#f8f1df', { align: 'left' });
     if (scene === 'lost') return; const o = { align: 'left', face: 'text', wt: 700, max: L.cw - 24 - a - b - (scene === 'play' ? 108 : 60) }, X = x + a + b + 11;
     text(c, TOWN.town, X, y - 11, 15.5, mix('#ffd257', '#fff0c8', dawn), o); text(c, TOWN.issue, X, y + 5, 13.5, mix('#cfe3d6', '#f8f1df', dawn), { ...o, wt: 600 });
   }

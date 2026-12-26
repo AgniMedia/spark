@@ -1,4 +1,4 @@
-# Sparktacus
+# Burn the Bills
 
 A new 2-minute puzzle every day. Plain HTML and JavaScript, nothing to install.
 

@@ -3,9 +3,12 @@
   const K = FA.kit, { INK, box, oval, round, text, mix, clamp, ease, out, rnd, glow, flames, line } = K, T = FA.town, KINDS = FA.folk.KINDS, BILLS = FA.SITE.film;
   const LENGTH = 8600, DROPS = [1050, 1750, 2450], CUT1 = 3500, CUT2 = 5200, STRIKE = 6300;
 
-  function title(c, x, y, px) {
-    K.font(c, px); const a = c.measureText(FA.SITE.name[0]).width, b = c.measureText(FA.SITE.name[1]).width, l = x - (a + b) / 2;
-    for (const [s, q, col] of [[FA.SITE.name[0], l, '#ff8a35'], [FA.SITE.name[1], l + a, '#f8f1df']]) { text(c, s, q, y + px * .06, px, INK, { align: 'left' }); text(c, s, q, y, px, col, { align: 'left' }); }
+  // The name, with its foot at y: on one line where there is room, and on two on a phone.
+  function title(c, x, y, px, stack) {
+    const [A, B] = FA.SITE.name; K.font(c, px); const a = c.measureText(A + ' ').width, b = c.measureText(B).width, l = x - (a + b) / 2;
+    const put = (s, q, v, p, col, align) => { text(c, s, q, v + p * .06, p, INK, { align }); text(c, s, q, v, p, col, { align }); };
+    if (stack) { put(A, x, y - px * 1.04, px * 1.12, '#ff8a35', 'center'); put(B, x, y, px, '#f8f1df', 'center'); }
+    else { put(A, l, y, px, '#ff8a35', 'left'); put(B, l + a, y, px, '#f8f1df', 'left'); }
   }
   // A lion, standing proud on the step until the bills land. Each one sinks it a little further.
   function step(c, W, H, t, o) {
@@ -38,15 +41,14 @@
     const wide = W > H * .8, crew = [], n = wide ? 9 : 5; for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { const q = k - (n - 1) / 2; if (!q) continue; crew.push({ x: gx + (q + (r ? .5 : 0) * Math.sign(q)) * (wide ? W / (n + 1) : 42 * u), y: gy - (r ? 18 : 5) * u + Math.abs(q) * 2.4 * u, k: KINDS[1 + (k * 3 + r * 2 + 1) % 5], z: (r ? .74 : .9) * u, d: Math.abs(q) + r, r }); }
     crew.sort((a, b) => b.r - a.r).forEach((p, k) => { const a = ease((s - 500 - p.d * 260) / 420), own = s - 1300 - p.d * 230 - k * 40; if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(p.x, p.y); if (own > 0) glow(c, 14 * p.z, -48 * p.z, 34 * p.z, .6, 'hot'); c.scale(p.z, p.z); FA.folk.resident(c, p.k, 0, own > 0 ? { pose: 'match', t: t + k * 170, still: o.still, mood: own > 350 ? 'cheer' : 'worried' } : { pose: 'calm', mood: 'tired', spark: false }); c.restore(); });
     c.save(); c.translate(gx, gy + 6 * u); c.globalAlpha = s > 0 ? 1 : .22 + .5 * ease(clamp((s + 800) / 700)); c.scale(u * 1.12, u * 1.12); FA.folk.resident(c, 'lion', 0, { pose: 'match', mood: s > 700 ? 'cheer' : 'fed', t, still: o.still, spark: s > 0 }); c.restore();
-    if (s > 900 && !o.quiet) youAre(c, W, H, ease((s - 900) / 400));
     const g = c.createLinearGradient(0, H * .66, 0, H); g.addColorStop(0, 'rgba(7,20,15,0)'); g.addColorStop(.45, 'rgba(7,20,15,.92)'); g.addColorStop(1, '#07140f'); c.fillStyle = g; c.fillRect(0, H * .66, W, H * .34);
   }
   function opening(c, W, H, t, o = {}) {
     if (t < CUT1) step(c, W, H, t, o); else if (t < CUT2) idle(c, W, H, t, o); else { wake(c, W, H, t, o); give(c, W, H, t, o); }
     const cut = Math.min(...[0, CUT1, CUT2].map(q => t < q ? 1 : clamp((t - q) / 260))), end = Math.max(...[CUT1, CUT2].map(q => t < q ? clamp((t - q + 260) / 260) : 0)); const a = Math.max(1 - cut, end); if (a > 0) { c.fillStyle = `rgba(7,20,15,${a})`; c.fillRect(0, 0, W, H); }
   }
-  // "You are" waits above the name, so the two read as one line.
-  const place = (W, H) => { const px = Math.min(W * .205, H * .15, 150); return [px, H * .1 + px * 1.08]; };
+  // The size of the name, and how far down its foot sits.
+  const place = (W, H) => { const two = W < H, px = two ? Math.min(W * .225, H * .125) : Math.min(W * .14, H * .15, 150); return [px, two ? H * .07 + px * 2 : H * .1 + px * 1.02]; };
   // The player's own paw. It reaches in, hands over the spark and pulls back.
   function give(c, W, H, t, o) {
     const s = t - STRIKE; if (o.still || s < -950 || s > 700) return;
@@ -65,10 +67,9 @@
     for (const v of [-2.8, 0, 2.8]) { c.beginPath(); c.moveTo(v, -1.6); c.lineTo(v, 1.4); c.stroke(); }
     p('#d8c493', () => c.roundRect(-7, 1.3, 8.2, 3.4, 1.7)); c.restore();
   }
-  function youAre(c, W, H, a) { const [px, y] = place(W, H); c.save(); c.globalAlpha = a; text(c, 'You are', W / 2, y - px * 1.04, px * .4, '#f8f1df'); c.restore(); }
   function front(c, W, H, t, since, o = {}) {
-    wake(c, W, H, LENGTH + 4000 + t, { ...o, quiet: true }); const a = o.still ? 1 : ease(since / 450), [px, y] = place(W, H); youAre(c, W, H, 1);
-    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * -14); title(c, W / 2, y, px);
+    wake(c, W, H, LENGTH + 4000 + t, { ...o, quiet: true }); const a = o.still ? 1 : ease(since / 450), [px, y] = place(W, H);
+    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * -14); title(c, W / 2, y, px, W < H);
     text(c, FA.SITE.tagline, W / 2, y + px * .46, Math.min(24, W * .062), '#ffd257', { face: 'text', wt: 700 }); text(c, FA.SITE.motto, W / 2, H - o.foot, Math.min(19, W * .05), '#f8f1df', { face: 'text', wt: 600 }); c.restore();
   }
 

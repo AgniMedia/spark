@@ -1,7 +1,7 @@
 // The one place for the game's name, web address and first day. After a change on GitHub, the site rebuilds itself.
 export default {
-  name: 'Sparktacus',                     // as written in a sentence
-  logo: ['SPARK', 'TACUS'],               // the same name in two halves, one per color
+  name: 'Burn the Bills',                     // as written in a sentence
+  logo: ['BURN', 'THE BILLS'],               // the same name in two halves, one per color
   tagline: 'Spark the fire. Free the town.',
   description: 'Place three sparks, watch the fire spread, and free your neighbors from the fees burying them. A new 2-minute puzzle every day.',
   motto: 'Lead the revolution.',
