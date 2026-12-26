@@ -44,6 +44,7 @@
     croak: () => { tone(120, .12, .2, 'sawtooth', 70); tone(140, .2, .2, 'sawtooth', 60, .13); },
     offended: () => { [[150, 90, .16], [170, 80, .2], [230, 58, .5]].forEach(([a, b, t], k) => { tone(a, t, .2, 'sawtooth', b, k * .19); tone(a * 1.5, t, .07, 'square', b * 1.5, k * .19); }); },
     snore: () => { tone(70, .5, .07, 'sawtooth', 96); tone(96, .5, .05, 'sawtooth', 62, .55); },
+    finale: () => { tone(55, 1.5, .5, 'sine', 24); hiss(260, 1.6, .55, 0, .5, 'lowpass'); for (let k = 0; k < 6; k++) { drum(.4 - k * .04, .1 + k * .13); hiss(700 + k * 260, .3, .24, .1 + k * .13); tone(SCALE[6 + k], .5, .09, 'triangle', 0, .12 + k * .13); } },
     crash: () => { tone(60, 1, .42, 'sine', 28); hiss(350, 1.1, .5); hiss(180, 1.4, .5, .05, .5, 'lowpass'); for (let k = 0; k < 5; k++) hiss(500 + k * 260, .16, .24, .16 + k * .11); },
     cheer: () => { for (let k = 0; k < 14; k++) { const f = 320 + Math.random() * 420; tone(f, .5 + Math.random() * .8, .022, 'sawtooth', f * (1.1 + Math.random() * .35), k * .05); } hiss(1100, 1.7, .22, .1, .4); hiss(2100, 1.3, .12, .2, .6); for (let k = 0; k < 9; k++) clap(.1, .25 + k * .13 + Math.random() * .04); },
     tune: () => [262, 330, 392, 523, 659].forEach((f, k) => tone(f, 1.1, .11, 'triangle', 0, .5 + k * .11)),

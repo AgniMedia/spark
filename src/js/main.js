@@ -68,7 +68,7 @@
   const say = (s, heard = s) => { status = s; const e = $('live'); if (e.textContent !== heard) e.textContent = heard; }; // screen readers can't see the stars
 
   function clear(keepSparks) { // the board, back to night
-    phase = 'plan'; if (!keepSparks) sp = []; left = [...B.need]; heat = Array(25).fill(0); balls = []; bits = []; hopper = null; finAt = 0; freeAt = Array(25).fill(0); bot = left.map(n => BASE[n]); jobs = [];  homeAt = Array(25).fill(0); fellAt = 0; dawnTo = 0; stampOn = null; pct = 0; aim = -1; marks = []; crowd = []; dropAt = {}; fast = 1; ablaze = []; popAt = Array(25).fill(-1e9); speak(says().smug, 'smug');
+    phase = 'plan'; if (!keepSparks) sp = []; left = [...B.need]; heat = Array(25).fill(0); balls = []; bits = []; hopper = null; finAt = 0; blastAt = 0; freeAt = Array(25).fill(0); bot = left.map(n => BASE[n]); jobs = [];  homeAt = Array(25).fill(0); fellAt = 0; dawnTo = 0; stampOn = null; pct = 0; aim = -1; marks = []; crowd = []; dropAt = {}; fast = 1; ablaze = []; popAt = Array(25).fill(-1e9); speak(says().smug, 'smug');
   }
   const planLine = () => mode === 'practice' ? 'Practice. Today’s result stays as it is.' : mode === 'day' && won() ? 'The biggest fire isn’t always best.' : 'Tap a home to see who it would free.';
   // A winner with tries left chooses: share now, or go for 3 stars. day().stop remembers that they chose to share.
@@ -170,11 +170,27 @@
   // After the last wave. On a win the balcony burns away, the morning is behind it, and everyone cheers with a torch in hand.
   // After a miss, the result waits until the last bill and the last flame are gone.
   const alight = () => balls.length || ablaze.length || bits.some(p => !p.k || p.k === 3 && p.l < p.m * .7 && p.y > L.sy);
-  function finish() {
-    if ((!fellAt || !still() && now - fellAt < 1500) && alight()) return later(50, finish);
+  // The grand finale, only when every home is free: once the last spark's fire is out, the mansion's ruin goes up again, and the blast rolls out across the town.
+  // Every freed home throws its last bills into the sky as it passes. Only paper burns.
+  const grand = () => fellAt && freed() === B.homes;
+  const ROLL = 150, FINALE = 1250; let blastAt = 0;
+  const away = i => Math.hypot(i % 5 - B.house % 5, (i / 5 | 0) - (B.house / 5 | 0));
+  function finale() {
+    const S = L.tw, [mx, my] = foot(B.house); blastAt = now; shake = 13; A.finale(); buzz([60, 40, 120]);
+    for (let k = 0; k < 46; k++) flame(mx + span(-.3, .3) * S, my - span(0, .7) * S, 1.9);
+    for (let k = 0; k < 34; k++) paper(mx, my - .3 * S, 2.1);
+    freeAt.forEach((f, i) => { if (!f || i === B.house) return; later(away(i) * ROLL, () => { const [X, Y] = foot(i); popAt[i] = -1e9; bits.push(...[0, 1, 2, 3].map(q => ({ x: X + span(-.25, .25) * S, y: Y - .6 * S, vx: span(-.05, .05) * S, vy: -span(.1, .21) * S, l: -q * 70, m: span(1000, 1700), r: span(.13, .19) * S, k: 3, c: (i + q) % 3, a: span(-.6, .6), w: span(-.007, .007) }))); for (let q = 0; q < 4; q++) flame(X, Y - span(.8, 1.05) * S, .75); for (let q = 0; q < 7; q++) paper(X, Y - .7 * S, 1.7); shake = Math.max(shake, 5); }); });
+  }
+  function blast() { // the ring of light that rolls out from the ruin
+    const t = blastAt ? (now - blastAt) / 1000 : 1; if (t >= 1 || t < 0) return; const [x, y] = foot(B.house), S = L.tw, r = (.4 + ease(t) * 6) * S, g = c.createRadialGradient(x, y - S * .4, Math.max(1, r * .62), x, y - S * .4, r);
+    g.addColorStop(0, 'rgba(255,170,60,0)'); g.addColorStop(.75, `rgba(255,190,90,${.5 * (1 - t)})`); g.addColorStop(1, 'rgba(255,120,30,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  }
+  function finish(finaleDone) {
+    if ((!fellAt || !still() && now - fellAt < 1500) && alight() || grand() && finaleDone !== true && ablaze.length) return later(50, finish); // the finale waits for the last bill, not for the mansion
     if (mode !== 'clip' && sp.length < R.SPARKS && freed() < B.homes) { // sparks left: on with the next one
       if (mode === 'solution') return later(350, nextSpark); phase = 'plan'; fast = 1; between(freed() - before); return refresh();
     }
+    if (grand() && finaleDone !== true && mode !== 'clip' && !still()) { fast = 1; finale(); return later(FINALE, () => finish(true)); }
     const r = { pct, out: freed(), fell: !!fellAt, free: freeAt.map(Boolean), sparks: [...sp] }, wait = fellAt ? 3900 : 500;
     if (fellAt) {
       finAt = now; A.tune(); later(300, () => { dawnTo = 1; A.cheer(); freeAt.forEach((f, i) => { if (!f || i === B.house) return; homeAt[i] = now + (still() ? 0 : Math.hypot(i % 5 - B.house % 5, (i / 5 | 0) - (B.house / 5 | 0)) * 125); crowd.push({ kind: KIND(i), at: homeAt[i] + 80 }); }); });
@@ -395,7 +411,7 @@
       if (busyNow && !a && !still()) { const f = Math.floor(now / 117) % 14; K.sprite(c, `mansion${TOWN.toad.crest}${lampsOn}${f}`, L.tw / 100, [-14, -42, 128, 146], q => T.mansion(q, lampsOn, f * 116.7, 0, { plain: true })); } else T.mansion(c, fellAt ? 0 : lampsOn, now, a, { still: still(), plain: true });
       if (!fellAt) T.badge(c, toGo(), 50, 62, still() ? 0 : clamp(1 - (now - tickAt) / 300), now - tickAt < 300 ? 1 : 0, 23); c.restore();
     }
-    flames(true); ablaze.forEach(charring); numbers(); blaze(); if (hopper) hopping();
+    flames(true); ablaze.forEach(charring); numbers(); blast(); blaze(); if (hopper) hopping();
     if (finAt && now - finAt > 1500) { const a = clamp((now - finAt - 1500) / 900), g = c.createLinearGradient(0, L.by, 0, L.by + L.bh); g.addColorStop(0, `rgba(255,205,120,${(.3 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(255,150,80,0)'); c.fillStyle = g; c.beginPath(); c.roundRect(L.bx, L.by, L.bw, L.bh, 10); c.fill(); }
     if (mode !== 'clip') marks.forEach(m => { const [x, y] = foot(m.i), q = still() ? 1 : out((now - m.at) / 220), r = Math.max(12, 15 * L.u * 1.15) * (1.8 - .8 * q); oval(c, x + L.tw * .33, y - L.th * .1, r, r, '#ff8a35', 2.2); text(c, String(m.n), x + L.tw * .33, y - L.th * .1 + r * .52, r * 1.45, '#1d0d04'); });
     if (stampOn) stamp();
