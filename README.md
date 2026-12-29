@@ -34,14 +34,24 @@ Both are in `config.js`. Open it on GitHub, press the pencil, edit the line and 
 
 ## Count players with Umami (on)
 
-The Umami website ID is `umami` in `config.js`. Umami counts visits on your own address only, plus six moments as events: town started, try used, town cleared, went for 3 stars, solution viewed and share tapped. It uses no cookies, and nothing about the person is sent. To turn it off, empty the quotes.
+The Umami website ID is `umami` in `config.js`. Umami counts visits on your own addresses only, plus seven moments as events, each at most once per device and day:
+
+- `spark_1`: the first spark is lit
+- `finish`: a win, or all 3 tries used
+- `win`: 16 or more homes freed
+- `stars_3`: all 24 freed
+- `share_tap`: Share is tapped
+- `back_d1`: the device also played yesterday, sent with the day's first spark
+- `streak_7`: the 7th day in a row, sent with that day's first spark
+
+Only the name is sent, because Umami counts every extra detail as one more event and its free plan stops at 100,000 a month. It uses no cookies, and nothing about the person is sent. To turn it off, empty the quotes.
 
 ## Count players with Vercel (off)
 
 1. In your Vercel project, open **Analytics** and press **Enable**.
 2. Vercel shows a line with `src="/.../script.js"`. Copy that path into `counts` in `config.js`, between the quotes.
 
-That counts visits on the free plan. The game also reports town started, try used, town cleared, went for 3 stars, solution viewed and share tapped, but Vercel only shows those on its paid plan. Nothing about the person is sent.
+That counts visits on the free plan. The game also reports the same seven moments, but Vercel only shows those on its paid plan. Nothing about the person is sent.
 
 ## Good to know
 

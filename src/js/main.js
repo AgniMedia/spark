@@ -57,7 +57,15 @@
   // When a town was cleared, only a clearing try can be the best one shown.
   const shown = () => won() ? day().tries.filter(t => t.fell).reduce((a, b) => !a || b.out > a.out ? b : a, null) : best();
   const result = () => ({ town: TOWN, won: won(), tries: day().tries, best: shown(), day: number(DATE) - number(FA.SITE.start) + 1 });
-  const count = (name, data) => { try { FA.count && FA.count(name, { town: TOWN.id, ...data }); } catch (e) {} };
+  // The moments that are counted, each at most once per device and day: spark_1, finish, win, stars_3, share_tap, back_d1, streak_7.
+  // Only the name goes out, because Umami counts every extra detail as one more event. What was sent today is kept beside the save, never in it.
+  let told = { day: '', names: [] };
+  function count(name) {
+    const k = FA.SITE.save + '-counts'; try { const t = JSON.parse(localStorage.getItem(k)); if (t && Array.isArray(t.names)) told = t; } catch (e) {}
+    if (told.day !== DATE) told = { day: DATE, names: [] }; if (told.names.includes(name)) return; told.names.push(name);
+    try { localStorage.setItem(k, JSON.stringify(told)); } catch (e) {} try { FA.count && FA.count(name); } catch (e) {}
+  }
+  const daysInARow = () => { let n = 1; for (let k = number(DATE) - 1; ; k--, n++) { const d = save.days[new Date(k * 864e5).toISOString().slice(0, 10)]; if (!d || !('stars' in d || (d.tries || []).length || d.was || (d.sp || []).length)) return n; } };
 
   /* ---------- state ---------- */
   let W = 0, H = 0, L = {}, scene = 'play', mode = 'day', phase = 'plan', now = 0, since = 0, sceneT = 0;
@@ -77,7 +85,7 @@
     const n = B.homes - r.out, over = closed(), S = `${P.plural(R.stars(r), 'star')}. `, T3 = `${left3() === 1 ? '1 try' : left3() + ' tries'} left`;
     if (!n) say('3 stars. Everyone is free.'); else if (n < 4) { const l = `${buried(r)}${over ? '' : ` ${T3}.`}`; say(l, S + l); } else say(`${S}${n} neighbors still buried${over ? '' : `, ${T3}`}.`);
   }
-  const goOn = () => { day().stop = false; keep(); count('went for 3 stars'); };
+  const goOn = () => { day().stop = false; keep(); };
   const starred = () => { const s = R.stars(shown() || {}); return `${s} star${s === 1 ? '' : 's'}`; }, left3 = () => R.TRIES - day().tries.length;
   const hintAt = () => !save.taught && mode === 'day' && phase === 'plan' && !sp.length && TOWN.hint ? (TOWN.hint[0] - 1) * 5 + TOWN.hint[1] - 1 : -1; // the very first game only
   const below = i => i < 20 && !(i > 4 && (i / 5 | 0) + 1 === (B.house / 5 | 0) && Math.abs(i % 5 - B.house % 5) < 2); // the hint sits under its home, unless it would cover the mansion or the try boxes
@@ -103,7 +111,7 @@
   const frees = () => { const n = ghost.filter(g => g >= 0).length; return `This spark would free ${n} ${n === 1 ? 'home' : 'homes'}.`; };
   const glowsNow = i => phase === 'plan' && aim >= 0 && ghost[i] >= 0 && (still() || now - aimAt > ghost[i] * 95);
   // The button: one press, one spark, one fire. The next spark waits until this fire is out.
-  function light1(i) { aim = -1; fast = 1; sp.push(i); dropAt[i] = now; A.place(sp.length); buzz(8); jot(); phase = 'burn'; if (mode === 'day' && sp.length === 1) count('try used', { n: day().tries.length + 1 }); if (mode === 'day' || mode === 'practice') { save.taught = true; keep(); } if (toGo() === R.FALL) speak(says().smug, 'oneeye'); say(sp.length < 2 ? 'Watch the fire spread.' : 'The fire is spreading.'); refresh(); later(still() ? 0 : 260, () => { A.strike(); kindle([i]); }); }
+  function light1(i) { aim = -1; fast = 1; sp.push(i); dropAt[i] = now; A.place(sp.length); buzz(8); jot(); phase = 'burn'; if (mode === 'day') { count('spark_1'); const n = daysInARow(); if (n > 1) count('back_d1'); if (n === 7) count('streak_7'); } if (mode === 'day' || mode === 'practice') { save.taught = true; keep(); } if (toGo() === R.FALL) speak(says().smug, 'oneeye'); say(sp.length < 2 ? 'Watch the fire spread.' : 'The fire is spreading.'); refresh(); later(still() ? 0 : 260, () => { A.strike(); kindle([i]); }); }
   const toGo = () => Math.max(0, R.FALL - freed());
   const between = n => { const l = R.SPARKS - sp.length, t = toGo(); say(t ? n && sp.length === 1 && !day().tries.length ? `${n} freed, ${t} to go. Tap another home.` : `${n ? `${n} ${n === 1 ? 'home' : 'homes'} freed. ` : ''}${t} more to burn the mansion.` : `The mansion is down! ${B.homes - freed()} ${B.homes - freed() === 1 ? 'home' : 'homes'} left to free.`); };
   function again() { clear(); jot(); say(planLine()); refresh(); }
@@ -199,7 +207,7 @@
     if (mode === 'clip') { phase = 'done'; return refresh(); }
     phase = 'show';
     if (mode === 'day') {
-      day().tries.push(r); day().sp = []; delete day().stop; keep(); if (r.fell) count('town cleared', { tries: day().tries.length, pct: r.pct });
+      day().tries.push(r); day().sp = []; delete day().stop; keep(); if (r.fell || spent()) count('finish'); if (r.fell) count('win'); if (r.out === B.homes) count('stars_3');
       if (r.fell) {
         tell(r); later(wait, () => { phase = 'done'; page(); }); return refresh(); // every win ends on the results page, once the stamp has landed
       }
@@ -213,7 +221,7 @@
     later(r.fell ? wait : 300, () => { phase = 'done'; refresh(); }); say(r.fell ? r.out === B.homes ? 'Mansion burned. Everyone is free.' : `Mansion burned. ${B.homes - r.out < 4 ? buried(r) : `${r.pct}% of homes freed.`}` : stands(r)); if (!r.fell) speak(says().playerFails, 'smug'); refresh();
   }
   function nextSpark() { const i = B.solution[sp.length]; if (free(i)) { sp.push(i); return sp.length < R.SPARKS ? nextSpark() : finish(); } sp.push(i); dropAt[i] = now; marks.push({ i, n: sp.length, at: now }); A.place(sp.length); later(500, () => { A.strike(); kindle([i]); }); }
-  function solve() { clear(); mode = 'solution'; phase = 'show'; speak(says().playerFails, 'smug'); say('Three sparks, one at a time.'); count('solution viewed'); refresh(); later(500, nextSpark); }
+  function solve() { clear(); mode = 'solution'; phase = 'show'; speak(says().playerFails, 'smug'); say('Three sparks, one at a time.'); refresh(); later(500, nextSpark); }
   function practice() { mode = 'practice'; go('play'); clear(); say(planLine()); refresh(); }
 
 
@@ -228,16 +236,16 @@
   function resume() { settle(day().sp || []); if (sp.length && (sp.length >= R.SPARKS || freed() >= B.homes)) { phase = 'burn'; say('The fire is spreading.'); return later(400, finish); } sp.length ? between(sp.length === 1 ? freed() : 0) : say(planLine()); }
   function retry() { mode = 'day'; go('play'); resume(); refresh(); }
   function missed() { const past = Object.keys(save.days).filter(d => d < DATE).sort().pop(); if (past && !day().tries.length && number(DATE) - number(past) > 1) hint('The revolution missed you.'); }
-  function begin() { A.wake(); if (!save.learned) return FA.howto.card(() => { settled(); save.learned = true; keep(); begin(); }); save.opened = true; keep(); mode = 'day'; count('town started'); if (closed() || day().stop) { restore(); return page(); }
+  function begin() { A.wake(); if (!save.learned) return FA.howto.card(() => { settled(); save.learned = true; keep(); begin(); }); save.opened = true; keep(); mode = 'day'; if (closed() || day().stop) { restore(); return page(); }
     if (canGo() && day().stop === undefined) { restore(); return page(); } // left before choosing
     if (day().tries.length && !spent()) return retry(); clear(); go('play'); missed(); if (spent()) { phase = 'done'; speak(says().playerFails, 'smug'); say(`${best().pct}% of homes freed. The system cheated.`); } else resume(); refresh(); }
 
   /* ---------- sharing ---------- */
-  const link = () => FA.SITE.url;
+  const link = () => FA.SITE.url && FA.SITE.url + '/p'; // vercel.json opens the game at /p, so visits from shared results can be counted
   const hint = s => { toast = { s, at: now }; $('live').textContent = s; };
   async function copy(s) { try { await navigator.clipboard.writeText(s); return true; } catch (e) {} const a = $('words'); a.focus(); a.select(); try { return document.execCommand('copy'); } catch (e) { return false; } }
   async function share() {
-    const s = P.words(result(), link()); count('share tapped');
+    const s = P.words(result(), link()); count('share_tap');
     if (navigator.share) try { await navigator.share({ text: s }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     $('words').value = s; $('sheet').hidden = false; $('note').textContent = await copy(s) ? 'Copied. Paste it into any chat.' : 'Select the text to copy it.'; $('shut').focus();
   }

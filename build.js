@@ -14,12 +14,16 @@ for (const d of ['js', 'fonts', 'days']) fs.mkdirSync(path.join(out, d), { recur
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const page = fs.readFileSync(at('src/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in SITE)) throw new Error('No ' + k + ' in config.js'); return esc(SITE[k]); }).replace('content="link-preview.jpg">', SITE.url ? `content="${SITE.url}/link-preview.jpg">` : '$&').replace('<meta property="og:image" ', m => (SITE.url ? `<meta property="og:url" content="${SITE.url}">\n` : '') + m)
   // Counting, only when it is switched on: visits, and with a paid plan the game's own moments. Never anything about the person.
-  .replace('<script src="js/main.js"></script>', m => !SITE.counts ? m : `<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; FA.count = (name, d) => va('event', { name, data: Object.fromEntries(Object.entries(d).slice(0, 2)) });</script>\n<script defer src="${SITE.counts}"></script>\n${m}`);
+  .replace('<script src="js/main.js"></script>', m => !SITE.counts ? m : `<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; FA.count = name => va('event', { name });</script>\n<script defer src="${SITE.counts}"></script>\n${m}`);
 // Umami, when there is an ID: visits on the addresses in `hosts` only, plus the game's moments as events. Never anything about the person.
 const UMAMI = (SITE.umami || '').trim(); if (UMAMI && !/^[0-9a-f-]{36}$/i.test(UMAMI)) throw new Error('umami in config.js must be the website ID from Umami');
 const host = (SITE.hosts || []).join(',');
 const counted = !UMAMI ? page : page.replace('</head>', `<script defer src="https://cloud.umami.is/script.js" data-website-id="${UMAMI}"${host ? ` data-domains="${host}"` : ''}></script>\n</head>`)
-  .replace('<script src="js/main.js"></script>', m => `<script>(function () { const before = FA.count; FA.count = (name, d) => { if (before) before(name, d); if (window.umami) window.umami.track(name, d); }; })();</script>\n${m}`);
+  .replace('<script src="js/main.js"></script>', m => `<script>(function () { // a moment waits up to 30 seconds for Umami's own script
+  const before = FA.count, wait = []; let left = 0, on = false;
+  function send() { on = false; if (window.umami) wait.splice(0).forEach(name => window.umami.track(name)); else if (left--) { on = true; setTimeout(send, 500); } }
+  FA.count = name => { if (before) before(name); wait.push(name); left = 60; if (!on) send(); };
+})();</script>\n${m}`);
 fs.writeFileSync(path.join(out, 'index.html'), counted);
 for (const f of ['style.css', 'icon.png', 'link-preview.jpg', 'fonts/fonts.css', ...fs.readdirSync(at('src/js')).map(f => 'js/' + f)]) fs.copyFileSync(at('src', f), path.join(out, f));
 const { lines, go, city, name, description, counts, umami, hosts, ...site } = SITE; fs.rmSync(path.join(out, 'link-preview.png'), { force: true });

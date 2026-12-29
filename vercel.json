@@ -3,5 +3,29 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "node build.js",
-  "outputDirectory": "site"
+  "outputDirectory": "site",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "playsparktacus.com" }],
+      "destination": "https://burnthebills.com/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.playsparktacus.com" }],
+      "destination": "https://burnthebills.com/$1",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    { "source": "/p", "destination": "/index.html" },
+    { "source": "/hn", "destination": "/index.html" },
+    { "source": "/r", "destination": "/index.html" },
+    { "source": "/v", "destination": "/index.html" },
+    { "source": "/in", "destination": "/index.html" },
+    { "source": "/w", "destination": "/index.html" },
+    { "source": "/d", "destination": "/index.html" }
+  ]
 }
