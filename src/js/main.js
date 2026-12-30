@@ -477,7 +477,7 @@
     c.globalAlpha = s; const n = Math.max(1, played().length), got = played().reduce((a, d) => a + starsOf(d), 0), o = { face: 'text', wt: 700, max: L.cw - 20 };
     // the invitation back: tomorrow's mansion, still standing
     const X = L.x + 8, Y = L.tom, w2 = L.cw - 16, tx = X + 68, room = { ...o, align: 'left', max: w2 - 78 }; round(c, X, Y, w2, 66, 11, '#0e2720', 1.8, '#ffd257'); round(c, X + 7, Y + 6, 54, 54, 7, '#3f7d6c'); c.save(); c.translate(X + 9, Y + 9); c.scale(.5, .5); T.mansion(c, 0, now, 0, { still: still(), crest: TOWN.next.crest }); c.restore();
-    text(c, waiting ? 'Lead the revolution today' : 'Lead the revolution tomorrow', tx, Y + 23, 19, '#ffd257', { align: 'left', max: w2 - 78 }); text(c, `New ${TOWN.next.town === TOWN.town ? 'map' : 'town'}: ${TOWN.next.town} · ${TOWN.next.issue}`, tx, Y + 41, 15.5, '#fff0c8', room); text(c, `${waiting ? 'Open now' : `Opens in ${until()}`} · Day ${n}${got ? ` · ${P.plural(got, 'star')}` : ''}`, tx, Y + 58, 14, '#cfe3d6', { ...room, wt: 600 }); btns.forEach(paintButton); c.globalAlpha = 1;
+    text(c, waiting ? 'Lead the revolution today' : 'Lead the revolution tomorrow', tx, Y + 23, 19, '#ffd257', { align: 'left', max: w2 - 78 }); text(c, `${TOWN.next.kind || 'New town'}: ${TOWN.next.town} · ${TOWN.next.issue}`, tx, Y + 41, 15.5, '#fff0c8', room); text(c, `${waiting ? 'Open now' : `Opens in ${until()}`} · Day ${n}${got ? ` · ${P.plural(got, 'star')}` : ''}`, tx, Y + 58, 14, '#cfe3d6', { ...room, wt: 600 }); btns.forEach(paintButton); c.globalAlpha = 1;
   }
   function draw() {
     c.setTransform(L.d, 0, 0, L.d, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); const o = { still: still() };

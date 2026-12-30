@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import CONFIG from './config.js';
 import TOWNS from './towns.js';
+import ORDER from './order.js';
 const root = import.meta.dirname, at = (...p) => path.join(root, ...p);
 const SITE = { ...CONFIG }, out = at('site');
 // With no address in config.js, the one Vercel gives the project goes into the shared text and the link preview.
@@ -29,10 +30,12 @@ for (const f of ['style.css', 'icon.png', 'link-preview.jpg', 'fonts/fonts.css',
 const { lines, go, city, name, description, counts, umami, hosts, ...site } = SITE; fs.rmSync(path.join(out, 'link-preview.png'), { force: true });
 fs.writeFileSync(path.join(out, 'js/site.js'), `// Written by build.js from config.js. Change it there.
 window.FA = window.FA || {};
-FA.SITE = ${JSON.stringify({ plain: name, ...site, name: site.logo, logo: undefined, days: TOWNS.length }, null, 2)};
+FA.SITE = ${JSON.stringify({ plain: name, ...site, name: site.logo, logo: undefined, days: ORDER.length }, null, 2)};
 FA.CITY = ${JSON.stringify({ name: city, villain: { lines } })}; // each day's town and its toad arrive on their own
 FA.SAY = ${JSON.stringify({ go })};
 `);
-for (const f of fs.readdirSync(path.join(out, 'days'))) if (DAY.test(f) && +f.slice(0, -3) > TOWNS.length) fs.unlinkSync(path.join(out, 'days', f));
-TOWNS.forEach(({ theme, ...t }, k) => fs.writeFileSync(path.join(out, 'days', k + 1 + '.js'), `FA.town_of(${k + 1}, ${JSON.stringify({ ...t, next: (n => ({ town: n.town, issue: n.issue, crest: n.toad.crest }))(TOWNS[(k + 1) % TOWNS.length]) })});\n`));
-console.log(`site/ is ready: ${SITE.name}, ${TOWNS.length} towns, first day ${SITE.start}`);
+for (const f of fs.readdirSync(path.join(out, 'days'))) if (DAY.test(f) && +f.slice(0, -3) > ORDER.length) fs.unlinkSync(path.join(out, 'days', f));
+// One file per calendar day. The line about tomorrow says New town, New map for an earlier town on a new board, or Next town once the boards come back.
+const plays = k => { const t = TOWNS[ORDER[k % ORDER.length] - 1]; if (!t) throw new Error(`order.js: day ${k + 1} asks for a town that isn't in towns.js`); return t; }, first = k => ORDER.indexOf(ORDER[k]) === k;
+ORDER.forEach((_, k) => { const { theme, again, ...t } = plays(k), n = plays(k + 1); fs.writeFileSync(path.join(out, 'days', k + 1 + '.js'), `FA.town_of(${k + 1}, ${JSON.stringify({ ...t, next: { town: n.town, issue: n.issue, crest: n.toad.crest, kind: k + 1 === ORDER.length || !first(k + 1) ? 'Next town' : n.again ? 'New map' : 'New town' } })});\n`); });
+console.log(`site/ is ready: ${SITE.name}, ${TOWNS.length} towns over ${ORDER.length} days, first day ${SITE.start}`);

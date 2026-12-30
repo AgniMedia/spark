@@ -55,9 +55,9 @@ That counts visits on the free plan. The game also reports the same seven moment
 
 ## Good to know
 
-- **Days 14, 16, 18 to 23 and 25 to 30** have their own maps but share one stand-in town, Overdue. To give a day its own town, replace `...LATER` on its line in `towns.js` and leave its map alone.
-- After day 30 the list starts again with day 1.
-- Once people are playing, don't reorder or remove towns, and don't change `save`.
+- **Days 14, 16, 18 to 23 and 25 to 30** bring back earlier towns and their toads, each on its own new map. In `towns.js`, `again` on a day's line names the town that comes back. To give the day a town of its own, replace `again` with the town, issue, theme, bills and toad, and leave its map alone.
+- **From day 31** (25 January 2027) the 30 towns come back in a shuffled order, a different one each round and the same for every player. `order.js` holds that order. Rows that have started must stay as they are, or today's town would change while people play.
+- Once people are playing, don't reorder or remove towns in `towns.js`, and don't change `save`.
 - Vercel's free plan is for personal, non-commercial sites.
 - `middleware.js` keeps other days' maps closed. A host without something like it can't do that.
 - The fonts, Anton and Barlow, are under the SIL Open Font License.
